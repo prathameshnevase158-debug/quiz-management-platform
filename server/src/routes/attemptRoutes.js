@@ -1,0 +1,11 @@
+import express from "express";
+import { createAttempt, submitAttempt, getMyAttempts, getAttemptById, getAttemptSummary } from "../controllers/attemptController.js";
+import { protect } from "../middleware/authMiddleware.js";
+import { authorize } from "../middleware/roleMiddleware.js";
+const router = express.Router();
+router.post("/", protect, authorize("STUDENT"), createAttempt);
+router.post("/submit", protect, authorize("STUDENT"), submitAttempt);
+router.get("/summary", protect, authorize("STUDENT"), getAttemptSummary);
+router.get("/", protect, authorize("STUDENT"), getMyAttempts);
+router.get("/:id", protect, getAttemptById);
+export default router;

@@ -1,0 +1,12 @@
+import express from "express";
+import { registerUser, loginUser, getProfile, forgotPassword, resetPassword, logoutUser } from "../controllers/authController.js";
+import { registerValidation, loginValidation } from "../validations/authValidation.js";
+import { protect } from "../middleware/authMiddleware.js";
+const router = express.Router();
+router.post("/register", registerValidation, registerUser);
+router.post("/login", loginValidation, loginUser);
+router.post("/logout", protect, logoutUser);
+router.post("/forgot-password", forgotPassword);
+router.post("/reset-password", resetPassword);
+router.get("/profile", protect, getProfile);
+export default router;

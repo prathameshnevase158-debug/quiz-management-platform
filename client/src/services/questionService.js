@@ -1,0 +1,46 @@
+import api from "./api";
+
+//////////////////////////////////////////////////////
+// Get All Questions
+//////////////////////////////////////////////////////
+
+export const getQuestions = async () => {
+  const response = await api.get("/questions");
+  return response.data;
+};
+
+//////////////////////////////////////////////////////
+// Get Single Question
+//////////////////////////////////////////////////////
+
+export const getQuestionById = async (id) => {
+  const response = await api.get(`/questions/${id}`);
+  return response.data;
+};
+
+//////////////////////////////////////////////////////
+// Create Question
+//////////////////////////////////////////////////////
+
+export const createQuestion = async (data) => {
+  const response = await api.post("/questions", data);
+  return response.data;
+};
+
+//////////////////////////////////////////////////////
+// Update Question
+//////////////////////////////////////////////////////
+
+export const updateQuestion = async (id, data) => {
+  const response = await api.put(`/questions/${id}`, data);
+  return response.data;
+};
+
+//////////////////////////////////////////////////////
+// Delete Question
+//////////////////////////////////////////////////////
+
+export const deleteQuestion = async (id) => {
+  const response = await api.delete(`/questions/${id}`);
+  return response.data;
+};

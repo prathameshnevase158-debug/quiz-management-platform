@@ -1,0 +1,5 @@
+questionText,questionType,difficulty,marks,explanation,optionA,optionB,optionC,optionD,correctAnswer,correctAnswerText,imageUrl,matchPairs,matchItems
+"Which method parses JSON?","SINGLE_CHOICE","EASY",2,"JSON.parse converts JSON text into a value.","JSON.stringify()","JSON.parse()","JSON.convert()","JSON.object()","B",,
+"What does CSS stand for?","FILL_BLANK","EASY",1,"CSS means Cascading Style Sheets.",,,,,,"Cascading Style Sheets",,
+"Is JavaScript case-sensitive?","TRUE_FALSE","EASY",1,"JavaScript identifiers are case-sensitive.","True","False",,,"A",,
+"Match HTML and CSS","MATCHING","MEDIUM",2,"Match each technology with its purpose.",,,,,,"",,"{""HTML"":""Markup"",""CSS"":""Styles""}","{""left"":[""HTML"",""CSS""],""right"":[""Markup"",""Styles""]}"

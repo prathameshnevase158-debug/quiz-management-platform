@@ -1,0 +1,391 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+//////////////////////////////////////////////////
+// ENUMS
+//////////////////////////////////////////////////
+
+enum Role {
+  ADMIN
+  STUDENT
+}
+
+enum QuizStatus {
+  DRAFT
+  PUBLISHED
+  UNPUBLISHED
+  CLOSED
+}
+
+enum DifficultyLevel {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum QuestionType {
+  SINGLE_CHOICE
+  MULTIPLE_CHOICE
+  TRUE_FALSE
+  FILL_BLANK
+  MATCHING
+  IMAGE_BASED
+  CODE_BASED
+}
+
+//////////////////////////////////////////////////
+// USER
+//////////////////////////////////////////////////
+
+model User {
+  id       Int    @id @default(autoincrement())
+  name     String
+  email    String @unique
+  password String
+  role     Role   @default(STUDENT)
+
+  isActive Boolean @default(true)
+
+  emailNotifications Boolean @default(true)
+  quizNotifications  Boolean @default(true)
+
+  quizzes      Quiz[]
+  questions    Question[]
+  attempts     QuizAttempt[]
+  results      Result[]
+  leaderboards Leaderboard[]
+  passwordResets PasswordReset[]
+  certificates Certificate[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([email])
+  @@index([role])
+}
+
+//////////////////////////////////////////////////
+// CATEGORY
+//////////////////////////////////////////////////
+
+model Category {
+  id          Int     @id @default(autoincrement())
+  name        String  @unique
+  description String?
+
+  quizzes Quiz[]
+
+  questions Question[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([name])
+}
+
+//////////////////////////////////////////////////
+// QUIZ
+//////////////////////////////////////////////////
+
+model Quiz {
+  id Int @id @default(autoincrement())
+
+  title        String
+  description  String?
+  instructions String?
+
+  duration Int
+  thumbnailUrl String?
+  startsAt DateTime?
+  endsAt DateTime?
+  randomizeQuestions Boolean @default(false)
+  randomizeOptions Boolean @default(false)
+  negativeMarking Boolean @default(false)
+  negativeMarks Float @default(0)
+
+  difficulty DifficultyLevel
+
+  totalMarks   Int
+  passingMarks Int
+  passingPercentage Float @default(60)
+  maxAttempts Int @default(0)
+
+  status QuizStatus @default(DRAFT)
+
+  categoryId Int
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  createdBy Int
+  creator   User @relation(fields: [createdBy], references: [id], onDelete: Cascade)
+
+  quizQuestions QuizQuestion[]
+  attempts      QuizAttempt[]
+  results       Result[]
+  leaderboards  Leaderboard[]
+  certificates  Certificate[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([categoryId])
+  @@index([createdBy])
+  @@index([status])
+  @@index([status, startsAt, endsAt])
+}
+
+//////////////////////////////////////////////////
+// QUESTION
+//////////////////////////////////////////////////
+
+model Question {
+  id Int @id @default(autoincrement())
+
+  questionText String
+
+  questionType QuestionType @default(SINGLE_CHOICE)
+
+  difficulty DifficultyLevel @default(EASY)
+
+  marks Int @default(1)
+
+  isActive Boolean @default(true)
+
+  explanation String?
+  correctAnswer String?
+  imageUrl String?
+  matchPairs Json?
+  matchItems Json?
+
+  categoryId Int
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  createdBy Int
+  creator   User @relation(fields: [createdBy], references: [id], onDelete: Cascade)
+
+  options Option[]
+
+  quizQuestions QuizQuestion[]
+
+  answers Answer[]
+
+  createdAt DateTime @default(now())
+
+  updatedAt DateTime @updatedAt
+
+  @@index([categoryId])
+  @@index([createdBy])
+  @@index([difficulty])
+}
+
+//////////////////////////////////////////////////
+// OPTION
+//////////////////////////////////////////////////
+
+model Option {
+  id Int @id @default(autoincrement())
+
+  optionText String
+  imageUrl String?
+  matchKey String?
+
+  isCorrect Boolean @default(false)
+
+  questionId Int
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  answers Answer[]
+
+  createdAt DateTime @default(now())
+
+  @@index([questionId])
+}
+
+model QuizQuestion {
+  id Int @id @default(autoincrement())
+
+  quizId Int
+
+  questionId Int
+
+  orderNo Int
+
+  quiz Quiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  updatedAt DateTime @updatedAt
+
+  @@unique([quizId, questionId])
+  @@index([orderNo])
+  @@index([quizId])
+  @@index([questionId])
+}
+
+//////////////////////////////////////////////////
+// QUIZ ATTEMPT
+//////////////////////////////////////////////////
+
+model QuizAttempt {
+  id Int @id @default(autoincrement())
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  quizId Int
+  quiz   Quiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  startedAt   DateTime  @default(now())
+  submittedAt DateTime?
+
+  score      Float @default(0)
+  totalMarks Int
+  percentage Float @default(0)
+  questionOrder Json?
+  optionOrder Json?
+  durationMinutes Int @default(0)
+  negativeMarking Boolean @default(false)
+  negativeMarks Float @default(0)
+  passingPercentage Float @default(60)
+  timeTaken Int @default(0)
+
+  isSubmitted Boolean @default(false)
+
+  answers Answer[]
+  result  Result?
+  certificate Certificate?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([quizId])
+  @@index([quizId, userId, isSubmitted])
+}
+
+//////////////////////////////////////////////////
+// ANSWER
+//////////////////////////////////////////////////
+
+model Answer {
+  id Int @id @default(autoincrement())
+
+  attemptId Int
+  attempt   QuizAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+
+  questionId Int
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  optionId Int?
+  option   Option? @relation(fields: [optionId], references: [id], onDelete: Cascade)
+
+  selectedOptionIds Json?
+  textAnswer String?
+  isCorrect Boolean @default(false)
+
+  marksObtained Float @default(0)
+
+  answeredAt DateTime @default(now())
+
+  @@unique([attemptId, questionId])
+  @@index([attemptId])
+  @@index([questionId])
+}
+
+//////////////////////////////////////////////////
+// RESULT
+//////////////////////////////////////////////////
+
+model Result {
+  id Int @id @default(autoincrement())
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  quizId Int
+  quiz   Quiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  attemptId Int         @unique
+  attempt   QuizAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+
+  totalMarks Int
+
+  obtainedMarks Float
+  correctAnswers Int @default(0)
+  incorrectAnswers Int @default(0)
+  unanswered Int @default(0)
+
+  percentage Float
+
+  rank Int?
+
+  isPassed Boolean
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([quizId])
+  @@index([createdAt])
+}
+
+//////////////////////////////////////////////////
+// LEADERBOARD
+//////////////////////////////////////////////////
+
+model Leaderboard {
+  id Int @id @default(autoincrement())
+
+  quizId Int
+  quiz   Quiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  score Int
+
+  percentage Float
+
+  rank Int
+
+  createdAt DateTime @default(now())
+
+  @@unique([quizId, userId])
+  @@index([quizId])
+  @@index([rank])
+}
+
+
+model PasswordReset {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String   @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+
+model Certificate {
+  id             Int      @id @default(autoincrement())
+  certificateNo  String   @unique
+  attemptId      Int      @unique
+  userId         Int
+  quizId         Int
+  issuedAt       DateTime @default(now())
+  attempt        QuizAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  quiz           Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  @@index([userId])
+  @@index([quizId])
+}

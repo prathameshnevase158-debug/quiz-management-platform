@@ -1,0 +1,11 @@
+import api from "./api";
+
+//////////////////////////////////////////////////////
+// Get Analytics
+//////////////////////////////////////////////////////
+
+export const getAnalytics = async () => {
+  const response = await api.get("/analytics");
+
+  return response.data;
+};
